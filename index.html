@@ -162,9 +162,7 @@ footer{padding:34px 20px;color:#7f8798}
   <div class="logo" onclick="goHome()">Pahan <span>AI Studio</span></div>
   <div class="actions">
     <button class="btn light" onclick="goHome()">Home</button>
-    <button class="btn light" id="historyNav" onclick="openUserPage('historyPage')" hidden>History</button>
-    <button class="btn light" id="savedNav" onclick="openUserPage('savedPage')" hidden>Saved</button>
-    <button class="btn primary" id="authNav" onclick="showPage('authPage')">Sign In</button>
+    <button class="btn primary" id="authNav" onclick="openAccountOrSignIn()">Sign In</button>
   </div>
 </header>
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
@@ -180,8 +178,8 @@ footer{padding:34px 20px;color:#7f8798}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
     <small>Saved</small>
   </button>
-  <button type="button" id="mobileAuthNav" onclick="document.getElementById('authNav').click()">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3"/><path d="M10 12h11m-4-4 4 4-4 4"/></svg>
+  <button type="button" id="mobileAuthNav" onclick="openAccountOrSignIn()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
     <small>Sign In</small>
   </button>
 </nav>
@@ -247,6 +245,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function imageDisplayUrl(raw){const u=String(raw||"").trim();if(!u)return "";const m=u.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);if(m&&/drive\.google\.com/.test(u))return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;return u;}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
 window.showPage=id=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})};
+window.openAccountOrSignIn=()=>{if(user){$("accountName").textContent=user.displayName||"Account";$("accountEmail").textContent=user.email||"";showPage("accountPage")}else showPage("authPage")};
+window.accountSignOut=async()=>{if(!user||!auth)return;if(confirm("Sign out of Pahan AI Studio?")){try{await signOut(auth);goHome()}catch(e){toast("Could not sign out. Please try again.")}}};
 window.goHome=()=>{showPage("homePage");$("homeSearch").value="";$("searchResults").innerHTML=""};
 window.openMainCategory=type=>{mainType=type;$("categoryTitle").textContent=type==="photo"?"📸 Photo":"🎬 Video";renderCategories(type);showPage("categoryPage")};
 window.backToCategories=()=>mainType?openMainCategory(mainType):goHome();
@@ -254,9 +254,8 @@ function needConfig(){if(!configured){$("authMessage").textContent="Firebase is 
 if(configured){
  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
  onAuthStateChanged(auth,async u=>{
-  user=u;$("authNav").textContent=u?"Sign Out":"Sign In";$("historyNav").hidden=!u;$("savedNav").hidden=!u;
-   $("mobileAuthNav").querySelector("small").textContent=u?"Sign Out":"Sign In";
-   $("mobileHistoryNav").hidden=false;$("mobileSavedNav").hidden=false;
+  user=u;$("authNav").textContent=u?"Account":"Sign In";
+   $("mobileAuthNav").querySelector("small").textContent=u?"Account":"Sign In";
   if(u){try{await setDoc(doc(db,"users",u.uid),{email:u.email||"",displayName:u.displayName||"",lastSeen:serverTimestamp()},{merge:true})}catch(e){console.error(e)}}
  });
  loadContent();
@@ -281,7 +280,7 @@ window.emailAuth=async()=>{
 window.googleSignIn=async()=>{if(!needConfig())return;try{await signInWithPopup(auth,new GoogleAuthProvider());goHome()}catch(e){$("authMessage").textContent=authError(e)}};
 window.resetPassword=async()=>{if(!needConfig())return;const email=$("emailInput").value.trim();if(!email){$("authMessage").textContent="Enter your email first.";return}try{await sendPasswordResetEmail(auth,email);$("authMessage").textContent="Password reset email sent."}catch(e){$("authMessage").textContent=authError(e)}};
 function authError(e){return ({"auth/invalid-credential":"Email or password is incorrect.","auth/email-already-in-use":"This email is already registered.","auth/weak-password":"Use a password with at least 6 characters.","auth/popup-blocked":"Allow popups for Google sign-in.","auth/unauthorized-domain":"Add this website domain under Firebase Authentication > Settings > Authorized domains."})[e.code]||e.message||"Sign-in failed."}
-$("authNav").addEventListener("click",async()=>{if(user){if(confirm("Sign out of Pahan AI Studio?"))await signOut(auth)}else showPage("authPage")});
+
 function renderCategories(type){const list=categories.filter(c=>c.type===type);$("categoryGrid").innerHTML=list.length?list.map(c=>`<div class="category-card" onclick="openCategory('${esc(c.id)}')"><div class="ico">${type==="photo"?"📸":"🎬"}</div><h3>${esc(c.name)}</h3><p>${items.filter(i=>i.categoryId===c.id).length} item(s)</p></div>`).join(""):'<div class="empty">No categories available yet.</div>'}
 window.openCategory=id=>{categoryId=id;const c=categories.find(x=>x.id===id);if(!c)return;$("itemsTitle").textContent=c.name;$("itemsDescription").textContent=c.type==="photo"?"AI Photo resources":"AI Video resources";renderItems(id);showPage("itemsPage")};
 function card(i){const mediaUrl=i.type==="video"?(i.videoUrl||i.file||i.fileUrl||""):(i.imageUrl||i.file||i.fileUrl||"");const media=i.type==="video"?`<video src="${esc(mediaUrl)}" controls></video>`:`<img src="${esc(imageDisplayUrl(mediaUrl))}" alt="${esc(i.name)}" onerror="this.onerror=null;this.style.display='none';this.parentElement.style.background='#080a0e';">`;return `<article class="item-card"><div class="media">${media}</div><div class="item-info"><h3>${esc(i.name)}</h3><p>${esc(i.description||"")}</p><div class="item-buttons"><button class="small view" onclick="openItem('${esc(i.id)}')">View Prompt</button><button class="small save" onclick="saveItem('${esc(i.id)}')">🔖 Save</button><button class="small download" onclick="downloadItem('${esc(i.id)}')">⬇ Download</button></div></div></article>`}
