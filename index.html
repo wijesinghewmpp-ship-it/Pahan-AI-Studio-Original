@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pahan AI Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#0b0d12;color:#f5f7ff}
+:root{--card:#12151d;--muted:#969dad;--primary:#7c6cff;--border:#272c38}
+button,input{font:inherit}button{cursor:pointer}.nav{position:sticky;top:0;z-index:5;background:#0b0d12f5;border-bottom:1px solid var(--border);padding:15px max(18px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:22px;font-weight:bold;color:var(--primary);cursor:pointer}.logo span{color:white}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:bold}.primary{background:var(--primary);color:white}.light{background:#1a1e28;color:white;border:1px solid var(--border)}.green{background:#123323;color:#56d994}
+main{max-width:1160px;margin:auto;padding:30px 18px 60px}.page{display:none}.page.active{display:block}.hero{text-align:center;padding:38px 8px 28px}.hero h1{font-size:40px;margin-bottom:12px}.hero h1 span{color:var(--primary)}.hero p,.muted{color:var(--muted);line-height:1.6}
+.search{max-width:650px;margin:25px auto 35px}.search input,.field input{width:100%;padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:white}
+.main-categories{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:850px;margin:auto}.main-category,.category-card,.item-card,.panel{background:var(--card);border:1px solid var(--border);border-radius:16px}.main-category{text-align:center;padding:34px;cursor:pointer}.main-category:hover,.category-card:hover{border-color:var(--primary)}.main-category .ico{font-size:42px;margin-bottom:12px}.main-category p{color:var(--muted);margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px}.category-card{padding:22px;cursor:pointer}.category-card .ico{font-size:30px;margin-bottom:12px}.category-card p,.item-info p{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.5}
+.item-card{overflow:hidden}.media{height:180px;background:#080a0e}.media img,.media video{width:100%;height:100%;object-fit:cover}.item-info{padding:15px}.item-info p{margin-bottom:13px}.item-buttons{display:flex;gap:7px;flex-wrap:wrap}.small{border:0;border-radius:7px;padding:9px 11px;font-size:12px;font-weight:bold}.view{background:#211d3d;color:#b7adff}.save{background:#242a35;color:white}.download{background:#123323;color:#56d994}
+.panel{max-width:440px;margin:38px auto;padding:25px}.panel h2{margin-bottom:8px}.panel>p{color:var(--muted);line-height:1.5;margin-bottom:18px}.field{margin:13px 0}.field label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}.panel button{width:100%;margin-top:8px}.divider{text-align:center;color:var(--muted);padding:12px}.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:13px;background:var(--card)}.back{margin-bottom:18px}
+.modal{position:fixed;inset:0;background:#000c;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-box{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:680px;max-height:90vh;overflow:auto}.close{position:absolute;right:13px;top:12px;border:0;border-radius:50%;width:32px;height:32px;background:#282d38;color:white;font-size:20px}.modal-media{margin:16px 0}.modal-media img,.modal-media video{max-width:100%;max-height:350px;display:block;margin:auto}.prompt{white-space:pre-wrap;background:#0b0d12;padding:14px;border-radius:9px;margin:12px 0;line-height:1.55}.toast{position:fixed;right:18px;bottom:18px;background:white;color:#111;padding:12px 16px;border-radius:9px;display:none;z-index:20}.toast.show{display:block}footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+@media(max-width:650px){.nav{padding:12px}.logo{font-size:18px}.actions .btn{font-size:11px;padding:8px}.hero h1{font-size:30px}.main-categories{grid-template-columns:1fr}.main-category{padding:27px}main{padding:22px 12px 45px}.panel{padding:19px}}
+
+/* Visual refresh: desktop and mobile */
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(124,108,255,.16),transparent 34%),
+    radial-gradient(ellipse at 90% 12%,rgba(50,190,160,.09),transparent 28%),
+    #090b11;
+}
+.nav{
+  background:rgba(9,11,17,.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(150,157,173,.16);
+  box-shadow:0 8px 30px rgba(0,0,0,.18);
+}
+.logo{letter-spacing:.2px}
+.actions .btn{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.actions .btn:hover{transform:translateY(-2px);border-color:rgba(124,108,255,.65)}
+main{max-width:1220px;padding-top:38px}
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:64px 24px 48px;
+  margin:8px 0 30px;
+  border:1px solid rgba(124,108,255,.22);
+  border-radius:26px;
+  background:linear-gradient(135deg,rgba(124,108,255,.13),rgba(18,21,29,.88) 55%,rgba(44,180,153,.08));
+  box-shadow:0 22px 65px rgba(0,0,0,.22);
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;border-radius:50%;
+  right:-90px;top:-130px;
+  background:rgba(124,108,255,.15);
+  filter:blur(8px);
+}
+.hero h1{position:relative;font-size:clamp(34px,4vw,52px);letter-spacing:-1.2px}
+.hero p{position:relative;font-size:16px}
+.search{position:relative;max-width:700px}
+.search input,.field input{
+  min-height:50px;
+  border-color:rgba(150,157,173,.22);
+  background:rgba(8,10,16,.72);
+  transition:border-color .2s,box-shadow .2s;
+}
+.search input:focus,.field input:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(124,108,255,.16);
+}
+.main-categories{max-width:950px;gap:22px}
+.main-category,.category-card,.item-card,.panel{
+  border-color:rgba(150,157,173,.16);
+  box-shadow:0 12px 32px rgba(0,0,0,.16);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.main-category{padding:38px 30px;background:linear-gradient(145deg,#171a25,#11141c)}
+.main-category:hover,.category-card:hover,.item-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(124,108,255,.6);
+  box-shadow:0 18px 42px rgba(0,0,0,.28);
+}
+.main-category .ico{font-size:46px}
+.category-card{background:linear-gradient(145deg,#171a25,#11141c)}
+.item-card{background:#12151d}
+.media{height:210px}
+.item-info{padding:18px}
+.item-info h3,.category-card h3,.main-category h2{letter-spacing:.1px}
+.small{transition:filter .18s,transform .18s}
+.small:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.panel{background:linear-gradient(145deg,#171a25,#11141c);box-shadow:0 22px 60px rgba(0,0,0,.28)}
+.top h2{font-size:28px;letter-spacing:-.4px}
+.back{border-color:rgba(150,157,173,.22)}
+footer{padding:34px 20px;color:#7f8798}
+.mobile-bottom-nav{display:none}
+
+@media(min-width:900px){
+  .nav{padding-left:max(28px,calc((100% - 1220px)/2));padding-right:max(28px,calc((100% - 1220px)/2))}
+  .actions .btn{padding:11px 17px;font-size:13px}
+  .main-category{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:21px}
+  .media{height:225px}
+}
+@media(max-width:650px){
+  body{padding-bottom:76px}
+  main{padding-bottom:28px}
+  .hero{padding:42px 16px 30px;border-radius:20px;margin-top:0}
+  .hero h1{font-size:30px}
+  .media{height:175px}
+  .mobile-bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:flex;flex-direction:row;align-items:stretch;justify-content:stretch;
+    height:68px;padding:5px 0 env(safe-area-inset-bottom);
+    background:#171717;border-top:1px solid rgba(255,255,255,.08);
+    box-shadow:0 -3px 14px rgba(0,0,0,.22);
+  }
+  .mobile-bottom-nav button{
+    flex:1 1 25%;width:25%;min-width:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    border:0;border-radius:0;background:transparent;color:#f4f4f4;padding:3px 0;
+  }
+  .mobile-bottom-nav button svg{
+    display:block;width:16px;height:16px;fill:none;stroke:currentColor;
+    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;
+  }
+  .mobile-bottom-nav button small{
+    display:block;font-size:12px;line-height:14px;font-weight:400;
+    letter-spacing:0;color:#f4f4f4;white-space:nowrap;
+  }
+  .mobile-bottom-nav button:active{background:rgba(255,255,255,.08);color:#fff}
+}
+
+
+/* Responsive sign-in design: email/password + Google */
+.auth-panel{text-align:center;max-width:460px;padding:32px 27px}
+.auth-mark{width:56px;height:56px;margin:0 auto 17px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,rgba(124,108,255,.24),rgba(50,190,160,.14));border:1px solid rgba(124,108,255,.28);color:#b7adff;font-size:29px}
+.auth-panel h2{font-size:25px;line-height:1.25;margin-bottom:10px}
+.auth-panel>p{color:var(--muted);line-height:1.6}
+.auth-field{text-align:left;margin:14px 0}
+.auth-field label{color:#e8eaf2}
+.auth-field input{width:100%;min-height:49px}
+.auth-wide{width:100%;min-height:45px;margin-top:8px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:16px 0 4px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--border)}
+.google-signin-btn{width:100%;min-height:52px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #d9dce3;border-radius:10px;background:#fff;color:#202124;font-weight:700;font-size:14px;transition:transform .18s ease,box-shadow .18s ease}
+.google-signin-btn:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.22)}
+.google-signin-btn svg{width:21px;height:21px;flex:none}
+.forgot-password-btn{width:100%;border:0;background:transparent;color:#b7adff;font-size:13px;padding:12px;margin-top:4px}
+.forgot-password-btn:hover{text-decoration:underline}
+.auth-note{margin-top:8px;color:var(--muted);font-size:12px}
+.auth-message{margin-top:13px!important;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .auth-panel{width:100%;max-width:460px;margin:20px auto;padding:25px 18px;border-radius:15px}
+ .auth-panel h2{font-size:22px}
+ .auth-field input{font-size:16px;min-height:48px}
+ .auth-wide,.google-signin-btn{min-height:48px}
+}
+
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="logo" onclick="goHome()">Pahan <span>AI Studio</span></div>
+  <div class="actions">
+    <button class="btn light" onclick="goHome()">Home</button>
+    <button class="btn primary" id="authNav" onclick="openAccountOrSignIn()">Sign In</button>
+  </div>
+</header>
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <button type="button" onclick="goHome()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    <small>Home</small>
+  </button>
+  <button type="button" id="mobileHistoryNav" onclick="openUserPage('historyPage')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    <small>History</small>
+  </button>
+  <button type="button" id="mobileSavedNav" onclick="openUserPage('savedPage')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
+    <small>Saved</small>
+  </button>
+  <button type="button" id="mobileAuthNav" onclick="openAccountOrSignIn()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    <small>Sign In</small>
+  </button>
+</nav>
+<main>
+<section id="homePage" class="page active">
+ <div class="hero"><h1>Welcome to <span>Pahan AI Studio</span></h1><p>AI photo and video creation ideas, prompts and resources.</p>
+ <div class="search"><input id="homeSearch" placeholder="Search photos, videos, categories..." oninput="searchHome()"></div></div>
+ <div id="searchResults"></div>
+ <div class="main-categories">
+  <div class="main-category" onclick="openMainCategory('photo')"><div class="ico">📸</div><h2>Photo</h2><p>AI photo prompts and resources</p></div>
+  <div class="main-category" onclick="openMainCategory('video')"><div class="ico">🎬</div><h2>Video</h2><p>AI video prompts and resources</p></div>
+ </div>
+</section>
+<section id="categoryPage" class="page"><button class="btn light back" onclick="goHome()">← Back</button><div class="top"><div><h2 id="categoryTitle"></h2><p class="muted">Choose a category.</p></div></div><div id="categoryGrid" class="grid"></div></section>
+<section id="itemsPage" class="page"><button class="btn light back" onclick="backToCategories()">← Back</button><div class="top"><div><h2 id="itemsTitle"></h2><p class="muted" id="itemsDescription"></p></div></div><div id="itemsGrid" class="grid"></div></section>
+<section id="authPage" class="page"><div class="panel auth-panel">
+ <div class="auth-mark">✦</div>
+ <h2 id="authTitle">Welcome Back</h2>
+ <p id="authDescription">Sign in to Pahan AI Studio to save items and sync your download history.</p>
+ <div class="field auth-field"><label for="emailInput">Email</label><input id="emailInput" type="email" autocomplete="email" placeholder="Enter your email"></div>
+ <div class="field auth-field"><label for="passwordInput">Password</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter your password"></div>
+ <button class="btn primary auth-wide" id="emailAuthButton" onclick="emailAuth()">Sign In</button>
+ <button class="btn light auth-wide" id="switchAuth" onclick="toggleAuthMode()">Create Account</button>
+ <div class="auth-divider"><span>OR</span></div>
+ <button class="google-signin-btn" onclick="googleSignIn()">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.62 5.9c4.45-4.1 7.15-10.14 7.15-17.55z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.79-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.86.92 7.5 2.56 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.9l-7.62-5.9c-2.12 1.43-4.83 2.3-8.28 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+  <span>Continue with Google</span>
+ </button>
+ <button class="forgot-password-btn" onclick="resetPassword()">Forgot Password?</button>
+ <div class="auth-note">🔒 Secure sign-in</div>
+ <p id="authMessage" class="auth-message" aria-live="polite"></p>
+ </div></section>
+<section id="historyPage" class="page"><button class="btn light back" onclick="goHome()">← Home</button><h2 style="margin-bottom:18px">⬇️ Download History</h2><div id="historyList" class="grid"></div></section>
+<section id="savedPage" class="page"><button class="btn light back" onclick="goHome()">← Home</button><h2 style="margin-bottom:18px">🔖 Saved Items</h2><div id="savedList" class="grid"></div></section>
+</main>
+<footer>© 2026 Pahan AI Studio</footer>
+<div id="itemModal" class="modal" onclick="closeModalOutside(event)"><div class="modal-box">
+ <button class="close" onclick="closeItemModal()">×</button><h2 id="modalName"></h2><p class="muted" id="modalDescription"></p><div class="modal-media" id="modalMedia"></div>
+ <button class="btn green" style="width:100%" onclick="downloadCurrentMedia()">⬇️ Download</button>
+ <h3 style="margin-top:18px">✨ AI Prompt</h3><div class="prompt" id="modalPrompt"></div><button class="btn primary" style="width:100%" onclick="copyPrompt()">📋 Copy Prompt</button>
+ </div></div><div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,setDoc,getDoc,deleteDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* Firebase Console > Project settings > Your apps > Web app config.
+   Replace every PASTE_ value below with your own project's values. */
+const firebaseConfig={
+ apiKey:"AIzaSyCZT3ldQ06OSHFxJit9Ag4T8u_ZET7a8A0",
+ authDomain:"pahan-ai-studio-f5d86.firebaseapp.com",
+ projectId:"pahan-ai-studio-f5d86",
+ storageBucket:"pahan-ai-studio-f5d86.firebasestorage.app",
+ messagingSenderId:"714146350095",
+ appId:"1:714146350095:web:dc4a30f9173eb1b80b0f7a",
+ measurementId:"G-0ER168D7F7"
+};
+const configured=!Object.values(firebaseConfig).some(v=>String(v).includes("PASTE_"));
+let auth=null,db=null,user=null,categories=[],items=[],mainType=null,categoryId=null,modalItem=null,authMode="signin";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function imageDisplayUrl(raw){const u=String(raw||"").trim();if(!u)return "";const m=u.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);if(m&&/drive\.google\.com/.test(u))return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;return u;}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
+window.showPage=id=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})};
+window.openAccountOrSignIn=()=>{if(user){$("accountName").textContent=user.displayName||"Account";$("accountEmail").textContent=user.email||"";showPage("accountPage")}else showPage("authPage")};
+window.accountSignOut=async()=>{if(!user||!auth)return;if(confirm("Sign out of Pahan AI Studio?")){try{await signOut(auth);goHome()}catch(e){toast("Could not sign out. Please try again.")}}};
+window.goHome=()=>{showPage("homePage");$("homeSearch").value="";$("searchResults").innerHTML=""};
+window.openMainCategory=type=>{mainType=type;$("categoryTitle").textContent=type==="photo"?"📸 Photo":"🎬 Video";renderCategories(type);showPage("categoryPage")};
+window.backToCategories=()=>mainType?openMainCategory(mainType):goHome();
+function needConfig(){if(!configured){$("authMessage").textContent="Firebase is not configured yet. Replace the PASTE_ values in firebaseConfig.";toast("Firebase setup is required.");return false}return true}
+if(configured){
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,async u=>{
+  user=u;$("authNav").textContent=u?"Account":"Sign In";
+   $("mobileAuthNav").querySelector("small").textContent=u?"Account":"Sign In";
+  if(u){try{await setDoc(doc(db,"users",u.uid),{email:u.email||"",displayName:u.displayName||"",lastSeen:serverTimestamp()},{merge:true})}catch(e){console.error(e)}}
+ });
+ loadContent();
+}else{
+ $("authMessage").textContent="Add your Firebase Web App config to connect this website.";
+}
+async function loadContent(){
+ try{
+  const [cs,is]=await Promise.all([getDocs(collection(db,"category")),getDocs(collection(db,"items"))]);
+  categories=cs.docs.map(d=>({id:d.id,...d.data()}));items=is.docs.map(d=>({id:d.id,...d.data()}));
+  if($("categoryPage").classList.contains("active"))renderCategories(mainType);
+  if($("itemsPage").classList.contains("active"))renderItems(categoryId);
+ }catch(e){console.error(e);toast("Could not load content. Check Firestore rules.");}
+}
+window.toggleAuthMode=()=>{authMode=authMode==="signin"?"signup":"signin";$("authTitle").textContent=authMode==="signin"?"Welcome Back":"Create Account";$("emailAuthButton").textContent=authMode==="signin"?"Sign In":"Create Account";$("switchAuth").textContent=authMode==="signin"?"Create Account":"Back to Sign In";$("authDescription").textContent=authMode==="signin"?"Sign in to save items and sync your download history.":"Create an account to save items and keep your download history.";};
+window.emailAuth=async()=>{
+ if(!needConfig())return;const email=$("emailInput").value.trim(),password=$("passwordInput").value;
+ if(!email||!password){$("authMessage").textContent="Enter your email and password.";return}
+ try{if(authMode==="signup")await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);$("authMessage").textContent="Signed in.";goHome()}
+ catch(e){$("authMessage").textContent=authError(e)}
+};
+window.googleSignIn=async()=>{if(!needConfig())return;try{await signInWithPopup(auth,new GoogleAuthProvider());goHome()}catch(e){$("authMessage").textContent=authError(e)}};
+window.resetPassword=async()=>{if(!needConfig())return;const email=$("emailInput").value.trim();if(!email){$("authMessage").textContent="Enter your email first.";return}try{await sendPasswordResetEmail(auth,email);$("authMessage").textContent="Password reset email sent."}catch(e){$("authMessage").textContent=authError(e)}};
+function authError(e){return ({"auth/invalid-credential":"Email or password is incorrect.","auth/email-already-in-use":"This email is already registered.","auth/weak-password":"Use a password with at least 6 characters.","auth/popup-blocked":"Allow popups for Google sign-in.","auth/unauthorized-domain":"Add this website domain under Firebase Authentication > Settings > Authorized domains."})[e.code]||e.message||"Sign-in failed."}
+
+function renderCategories(type){const list=categories.filter(c=>c.type===type);$("categoryGrid").innerHTML=list.length?list.map(c=>`<div class="category-card" onclick="openCategory('${esc(c.id)}')"><div class="ico">${type==="photo"?"📸":"🎬"}</div><h3>${esc(c.name)}</h3><p>${items.filter(i=>i.categoryId===c.id).length} item(s)</p></div>`).join(""):'<div class="empty">No categories available yet.</div>'}
+window.openCategory=id=>{categoryId=id;const c=categories.find(x=>x.id===id);if(!c)return;$("itemsTitle").textContent=c.name;$("itemsDescription").textContent=c.type==="photo"?"AI Photo resources":"AI Video resources";renderItems(id);showPage("itemsPage")};
+function card(i){const mediaUrl=i.type==="video"?(i.videoUrl||i.file||i.fileUrl||""):(i.imageUrl||i.file||i.fileUrl||"");const media=i.type==="video"?`<video src="${esc(mediaUrl)}" controls></video>`:`<img src="${esc(imageDisplayUrl(mediaUrl))}" alt="${esc(i.name)}" onerror="this.onerror=null;this.style.display='none';this.parentElement.style.background='#080a0e';">`;return `<article class="item-card"><div class="media">${media}</div><div class="item-info"><h3>${esc(i.name)}</h3><p>${esc(i.description||"")}</p><div class="item-buttons"><button class="small view" onclick="openItem('${esc(i.id)}')">View Prompt</button><button class="small save" onclick="saveItem('${esc(i.id)}')">🔖 Save</button><button class="small download" onclick="downloadItem('${esc(i.id)}')">⬇ Download</button></div></div></article>`}
+function renderItems(id){const list=items.filter(i=>i.categoryId===id);$("itemsGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">No items in this category yet.</div>'}
+window.searchHome=()=>{const q=$("homeSearch").value.toLowerCase().trim();if(!q){$("searchResults").innerHTML="";return}const cs=categories.filter(c=>(c.name||"").toLowerCase().includes(q));const is=items.filter(i=>[i.name,i.description,i.prompt].some(v=>(v||"").toLowerCase().includes(q)));$("searchResults").innerHTML=(cs.length?`<h2 style="margin-bottom:12px">Categories</h2><div class="grid" style="margin-bottom:25px">${cs.map(c=>`<div class="category-card" onclick="openMainCategory('${esc(c.type)}');openCategory('${esc(c.id)}')"><h3>${esc(c.name)}</h3></div>`).join("")}</div>`:"")+(is.length?`<h2 style="margin-bottom:12px">Items</h2><div class="grid" style="margin-bottom:25px">${is.map(card).join("")}</div>`:"")||'<div class="empty">No results found.</div>'};
+window.openItem=id=>{const i=items.find(x=>x.id===id);if(!i)return;modalItem=i;$("modalName").textContent=i.name||"Item";$("modalDescription").textContent=i.description||"";$("modalPrompt").textContent=i.prompt||"No prompt available.";const f=i.type==="video"?(i.videoUrl||i.file||i.fileUrl||""):(i.imageUrl||i.file||i.fileUrl||"");$("modalMedia").innerHTML=i.type==="video"?`<video src="${esc(f)}" controls></video>`:`<img src="${esc(imageDisplayUrl(f))}" alt="${esc(i.name)}" onerror="this.onerror=null;this.style.display='none';this.parentElement.style.background='#080a0e';">`;$("itemModal").classList.add("show")};
+window.closeItemModal=()=>$("itemModal").classList.remove("show");
+window.closeModalOutside=e=>{if(e.target===$("itemModal"))closeItemModal()};
+window.copyPrompt=async()=>{try{await navigator.clipboard.writeText($("modalPrompt").textContent);toast("Prompt copied.")}catch(e){toast("Copy failed. Select and copy the prompt.")}};
+window.downloadCurrentMedia=()=>{if(modalItem)downloadItem(modalItem.id)};
+function directDownloadUrl(raw){const u=String(raw||"").trim();const m=u.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);if(m&&/drive\.google\.com/.test(u))return `https://drive.google.com/uc?export=download&id=${m[1]}`;return u;}
+window.downloadItem=async id=>{const i=items.find(x=>x.id===id);if(!i)return;const originalUrl=i.type==="video"?(i.videoUrl||i.file||i.fileUrl):(i.imageUrl||i.file||i.fileUrl);if(!originalUrl){toast("No download file available.");return}const url=directDownloadUrl(originalUrl);const a=document.createElement("a");a.href=url;a.download=(i.fileName||i.name||"download")+(i.type==="photo"&&!/\.(png|jpe?g|webp|gif)(?:[?#]|$)/i.test(url)?".jpg":"");a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();if(user){try{await setDoc(doc(db,"users",user.uid,"downloads",i.id),{itemId:i.id,itemName:i.name||"",type:i.type||"",fileUrl:originalUrl,downloadedAt:serverTimestamp()})}catch(e){console.error(e);toast("Download started; history could not be saved.")}}else toast("Sign in to save download history.")};
+window.saveItem=async id=>{if(!user){toast("Sign in to save items.");showPage("authPage");return}const i=items.find(x=>x.id===id);if(!i)return;try{await setDoc(doc(db,"users",user.uid,"saved",i.id),{itemId:i.id,itemName:i.name||"",type:i.type||"",categoryId:i.categoryId||"",fileUrl:i.type==="video"?(i.videoUrl||i.file||i.fileUrl||""):(i.imageUrl||i.file||i.fileUrl||""),description:i.description||"",prompt:i.prompt||"",savedAt:serverTimestamp()});toast("Item saved.");}catch(e){console.error(e);toast("Could not save item. Check Firestore rules.")}};
+window.openUserPage=async page=>{if(!user){showPage("authPage");return}showPage(page);const sub=page==="historyPage"?"downloads":"saved";const target=page==="historyPage"?"historyList":"savedList";$(target).innerHTML='<div class="empty">Loading...</div>';try{const snap=await getDocs(query(collection(db,"users",user.uid,sub),orderBy(sub==="downloads"?"downloadedAt":"savedAt","desc")));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));$(target).innerHTML=rows.length?rows.map(r=>{const original=items.find(i=>i.id===r.itemId);const data=original||{...r,id:r.itemId};return sub==="saved"?`<article class="item-card"><div class="item-info"><h3>${esc(data.itemName||data.name||"Saved item")}</h3><p>${esc(data.description||"")}</p><div class="item-buttons"><button class="small view" onclick="openItem('${esc(data.id)}')">View</button><button class="small save" onclick="removeSaved('${esc(r.itemId)}')">Remove</button></div></div></article>`:`<article class="item-card"><div class="item-info"><h3>${esc(r.itemName||"Downloaded item")}</h3><p>Download recorded in your account.</p><button class="small download" onclick="downloadHistoryItem('${esc(r.itemId)}')">Download again</button></div></article>`}).join(""):'<div class="empty">Nothing here yet.</div>'}catch(e){console.error(e);$(target).innerHTML='<div class="empty">Could not load. Check Firestore security rules.</div>'}};
+window.removeSaved=async id=>{if(!user)return;try{await deleteDoc(doc(db,"users",user.uid,"saved",id));openUserPage("savedPage");toast("Removed from saved items.")}catch(e){toast("Could not remove item.")}};
+window.downloadHistoryItem=id=>downloadItem(id);
+</script>
+</body>
+</html>
