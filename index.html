@@ -226,7 +226,7 @@ footer{padding:34px 20px;color:#7f8798}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,collection,getDocs,doc,setDoc,getDoc,deleteDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* Firebase Console > Project settings > Your apps > Web app config.
@@ -253,8 +253,6 @@ window.backToCategories=()=>mainType?openMainCategory(mainType):goHome();
 function needConfig(){if(!configured){$("authMessage").textContent="Firebase is not configured yet. Replace the PASTE_ values in firebaseConfig.";toast("Firebase setup is required.");return false}return true}
 if(configured){
  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
- // Save the login session on this device so it survives closing the browser tab.
- const authPersistenceReady=setPersistence(auth,browserLocalPersistence);
  onAuthStateChanged(auth,async u=>{
   user=u;$("authNav").textContent=u?"Sign Out":"Sign In";$("historyNav").hidden=!u;$("savedNav").hidden=!u;
    $("mobileAuthNav").querySelector("small").textContent=u?"Sign Out":"Sign In";
@@ -280,7 +278,7 @@ window.emailAuth=async()=>{
  try{if(authMode==="signup")await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);$("authMessage").textContent="Signed in.";goHome()}
  catch(e){$("authMessage").textContent=authError(e)}
 };
-window.googleSignIn=async()=>{if(!needConfig())return;try{await authPersistenceReady;await signInWithPopup(auth,new GoogleAuthProvider());goHome()}catch(e){$("authMessage").textContent=authError(e)}};
+window.googleSignIn=async()=>{if(!needConfig())return;try{await signInWithPopup(auth,new GoogleAuthProvider());goHome()}catch(e){$("authMessage").textContent=authError(e)}};
 window.resetPassword=async()=>{if(!needConfig())return;const email=$("emailInput").value.trim();if(!email){$("authMessage").textContent="Enter your email first.";return}try{await sendPasswordResetEmail(auth,email);$("authMessage").textContent="Password reset email sent."}catch(e){$("authMessage").textContent=authError(e)}};
 function authError(e){return ({"auth/invalid-credential":"Email or password is incorrect.","auth/email-already-in-use":"This email is already registered.","auth/weak-password":"Use a password with at least 6 characters.","auth/popup-blocked":"Allow popups for Google sign-in.","auth/unauthorized-domain":"Add this website domain under Firebase Authentication > Settings > Authorized domains."})[e.code]||e.message||"Sign-in failed."}
 $("authNav").addEventListener("click",async()=>{if(user){if(confirm("Sign out of Pahan AI Studio?"))await signOut(auth)}else showPage("authPage")});
